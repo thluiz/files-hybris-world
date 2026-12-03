@@ -126,8 +126,9 @@ export const FILES: FileEntry[] = [
     downloadName: 'Not-Even-Death-Full-Script-PT.pdf',
     contentType: 'application/pdf',
   },
-  // The two language versions share level 10, on purpose: one Laya code opens
-  // both. The teaser is not here — it needs no code and lives on the hotsite.
+  // English only: the Portuguese version (laya/02-visual-synopsis-pt.pdf) was
+  // taken off the catalog on 2026-12-03 but kept in R2. The teaser is not here
+  // either: it needs no code — see `video` in shared/properties.ts.
   {
     property: 'laya',
     slug: 'visual-synopsis-en',
@@ -136,16 +137,6 @@ export const FILES: FileEntry[] = [
     level: 10,
     r2Key: 'laya/01-visual-synopsis-en.pdf',
     downloadName: 'Laya-Visual-Synopsis-EN.pdf',
-    contentType: 'application/pdf',
-  },
-  {
-    property: 'laya',
-    slug: 'visual-synopsis-pt',
-    title: 'Visual Synopsis — Portuguese',
-    description: 'A visual exploration of Laya’s dark world.',
-    level: 10,
-    r2Key: 'laya/02-visual-synopsis-pt.pdf',
-    downloadName: 'Laya-Visual-Synopsis-PT.pdf',
     contentType: 'application/pdf',
   },
 ];

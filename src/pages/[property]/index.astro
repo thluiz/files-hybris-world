@@ -17,6 +17,7 @@ const { property } = Astro.props;
 
 // Catalog titles already carry the property name in front; here that would be
 // repeated once per document right under the page's own title.
+const video = property.video;
 const items = filesOf(property.slug).map((f) => ({ ...f, shortTitle: shortTitle(f) }));
 ---
 <Layout title={`${property.displayName} — ${property.brand}`} property={property}>
@@ -51,6 +52,20 @@ const items = filesOf(property.slug).map((f) => ({ ...f, shortTitle: shortTitle(
     <p class="description">{property.tagline}</p>
 
     <ul class="materials">
+      {video && (
+        <li>
+          <!-- A real link, so it still plays on YouTube without JS. -->
+          <a href={`https://youtu.be/${video.youtubeId}`} class="video-trigger" data-video-open>
+            <span class="material-title">
+              <svg class="play-icon" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+                <path d="M3 1.5v9l7.5-4.5z" fill="currentColor" />
+              </svg>
+              {video.title}
+            </span>
+            <span class="material-desc">{video.description}</span>
+          </a>
+        </li>
+      )}
       {items.map((f) => (
         <li>
           <a href={`/d/${f.slug}/`}>
@@ -66,4 +81,46 @@ const items = filesOf(property.slug).map((f) => ({ ...f, shortTitle: shortTitle(
       This material is confidential and shared by invitation only.
     </p>
   </main>
+
+  {video && (
+    <dialog class="video-modal" aria-label={video.title} data-video-id={video.youtubeId}>
+      <button type="button" class="video-close" aria-label="Close video" data-video-close>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+      <div class="video-frame"></div>
+    </dialog>
+    <script is:inline>
+      (() => {
+        const modal = document.querySelector('.video-modal');
+        const frame = modal.querySelector('.video-frame');
+        const id = modal.dataset.videoId;
+
+        document.querySelector('[data-video-open]').addEventListener('click', (e) => {
+          if (typeof modal.showModal !== 'function') return; // old browser: follow the link
+          e.preventDefault();
+          // The iframe is created on open and destroyed on close: that is
+          // what stops playback, and nothing loads from YouTube until asked.
+          const iframe = document.createElement('iframe');
+          iframe.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
+          iframe.title = modal.getAttribute('aria-label');
+          iframe.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+          iframe.allowFullscreen = true;
+          frame.replaceChildren(iframe);
+          modal.showModal();
+          document.documentElement.classList.add('video-open');
+        });
+
+        modal.querySelector('[data-video-close]').addEventListener('click', () => modal.close());
+        // A click on the curtain (the dialog itself, outside the video) closes.
+        modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
+        // Esc closes natively; every path ends here.
+        modal.addEventListener('close', () => {
+          frame.replaceChildren();
+          document.documentElement.classList.remove('video-open');
+        });
+      })();
+    </script>
+  )}
 </Layout>

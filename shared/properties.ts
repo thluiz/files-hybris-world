@@ -27,6 +27,16 @@ export interface Property {
   r2Prefix: string;
   /** `<meta name="theme-color">`. Must match this property's `--cream` in global.css. */
   themeColor: string;
+  /**
+   * Optional public video, listed first on the index and played in an
+   * on-page modal. Public material only — it needs no code and is not logged.
+   */
+  video?: {
+    title: string;
+    description: string;
+    /** The id in https://youtu.be/<id>. */
+    youtubeId: string;
+  };
 }
 
 export const PROPERTIES: Property[] = [
@@ -62,6 +72,12 @@ export const PROPERTIES: Property[] = [
     homeUrl: 'https://metronshowrunners.com',
     r2Prefix: 'laya/',
     themeColor: '#151213',
+    // Same video as the "Watch Teaser" on metronshowrunners.com.
+    video: {
+      title: 'Watch Teaser',
+      description: 'The Laya teaser, on video.',
+      youtubeId: 'bXL5xmmQPys',
+    },
   },
 ];
 

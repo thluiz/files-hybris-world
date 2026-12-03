@@ -393,6 +393,108 @@ button:focus-visible {
   color: var(--ink-soft);
 }
 
+.play-icon {
+  width: 0.7em;
+  height: 0.7em;
+  margin-right: 0.45em;
+  vertical-align: 0.02em;
+  color: var(--gold);
+}
+
+/* ── Video modal ───────────────────────────────────── */
+/* Same feel as the "Watch Teaser" on metronshowrunners.com (GLightbox):
+   a near-black curtain fades in and the video zooms up from the centre.
+   Done with a native <dialog> instead of the library, so no dependency. */
+html.video-open {
+  overflow: hidden;
+}
+
+.video-modal {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-modal:not([open]) {
+  display: none;
+}
+
+.video-modal::backdrop {
+  background: rgba(0, 0, 0, 0.92);
+  animation: curtain-in 0.35s ease both;
+}
+
+.video-frame {
+  /* 16:9, as wide as fits both the width and the height of the screen. */
+  width: min(92vw, 160dvh, 1200px);
+  aspect-ratio: 16 / 9;
+  background: #000;
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.6);
+  animation: video-in 0.4s ease both;
+}
+
+.video-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-close {
+  position: fixed;
+  top: max(0.75rem, env(safe-area-inset-top));
+  right: max(0.75rem, env(safe-area-inset-right));
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.6rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.video-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.video-close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.video-close svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes curtain-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes video-in {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .video-modal::backdrop,
+  .video-frame {
+    animation: none;
+  }
+}
+
 /* ── Copyright footer ──────────────────────────────── */
 .ip-notice {
   width: 100%;

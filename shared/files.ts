@@ -132,7 +132,7 @@ export const FILES: FileEntry[] = [
   {
     property: 'laya',
     slug: 'visual-synopsis-en',
-    title: 'Visual Synopsis — English',
+    title: 'Pitch Deck — Visual Synopsis',
     description: 'A visual exploration of Laya’s dark world.',
     level: 10,
     r2Key: 'laya/01-visual-synopsis-en.pdf',

@@ -79,9 +79,12 @@ export const FILES: FileEntry[] = [
     title: 'Hybris — Series Bible',
     description: 'Characters, world and season arc.',
     level: 30,
-    r2Key: 'hybris/03-series-bible.pdf',
-    downloadName: 'Hybris-Series-Bible.pdf',
-    contentType: 'application/pdf',
+    // The web edition (index.html + assets), delivered as a zip since
+    // 2026-12-04; opens offline once unzipped. The previous PDF is still in
+    // R2 at hybris/03-series-bible.pdf.
+    r2Key: 'hybris/03-series-bible.zip',
+    downloadName: 'Hybris-Series-Bible.zip',
+    contentType: 'application/zip',
   },
   {
     property: 'hybris',

@@ -149,6 +149,19 @@ export const onRequestPost: PagesFunction<Env, string, MiddlewareData> = async (
     return backToForm(request, slug, row.level > 0 ? 'nivel' : '1');
   }
 
+  // Hosted elsewhere: log the access and send the person there.
+  if (file.url !== undefined) {
+    await logAccess(LOG_OK, row.label);
+    return new Response(null, {
+      status: 303,
+      headers: {
+        Location: file.url,
+        'Cache-Control': 'private, no-store, max-age=0',
+        'X-Robots-Tag': 'noindex, nofollow',
+      },
+    });
+  }
+
   const object = await env.FILES.get(file.r2Key);
   if (!object) {
     // Code was valid, but the file isn't in the bucket: our error, not the

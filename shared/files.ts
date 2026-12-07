@@ -14,7 +14,7 @@
  */
 import { PROPERTY_BY_SLUG } from './properties';
 
-export interface FileEntry {
+interface FileBase {
   /** Which property (IP) this file belongs to — a slug from shared/properties.ts */
   property: string;
   /** Appears in the URL: /d/<slug>. Unique within the property, not globally. */
@@ -25,12 +25,33 @@ export interface FileEntry {
   description: string;
   /** Minimum level a code needs to open this file */
   level: number;
+}
+
+/** Streamed from the private bucket. */
+interface StoredFile extends FileBase {
   /** Object path inside the R2 bucket. Must start with the property's `r2Prefix`. */
   r2Key: string;
   /** Filename the downloader gets on disk */
   downloadName: string;
   contentType: string;
+  url?: never;
 }
+
+/**
+ * A valid code is redirected (303) to a page hosted elsewhere. The code is
+ * still checked and logged, but the destination is NOT protected by it:
+ * anyone holding the URL opens it. Use only for material that is already
+ * public at that address.
+ */
+interface LinkedFile extends FileBase {
+  /** Absolute https URL. Never shown in the HTML — it only travels in the 303. */
+  url: string;
+  r2Key?: never;
+  downloadName?: never;
+  contentType?: never;
+}
+
+export type FileEntry = StoredFile | LinkedFile;
 
 /**
  * Access levels.
@@ -79,12 +100,11 @@ export const FILES: FileEntry[] = [
     title: 'Hybris — Series Bible',
     description: 'Characters, world and season arc.',
     level: 30,
-    // The web edition (index.html + assets), delivered as a zip since
-    // 2026-12-04; opens offline once unzipped. The previous PDF is still in
-    // R2 at hybris/03-series-bible.pdf.
-    r2Key: 'hybris/03-series-bible.zip',
-    downloadName: 'Hybris-Series-Bible.zip',
-    contentType: 'application/zip',
+    // Since 2026-12-07 a valid code opens the web edition on the hotsite.
+    // That page is public there; the code here only gates the way in. The
+    // earlier deliveries are still in R2: hybris/03-series-bible.pdf and
+    // hybris/03-series-bible.zip.
+    url: 'https://metronshowrunners.com/hybris/series-bible',
   },
   {
     property: 'hybris',
@@ -159,6 +179,12 @@ for (const f of FILES) {
   const property = PROPERTY_BY_SLUG[f.property];
   if (!property) {
     throw new Error(`shared/files.ts: unknown property "${f.property}" on ${f.slug}`);
+  }
+  if (f.url !== undefined) {
+    if (!f.url.startsWith('https://')) {
+      throw new Error(`shared/files.ts: url of ${f.property}/${f.slug} must be https`);
+    }
+    continue;
   }
   // Catches the one copy-paste that would actually hand one property's
   // material to another property's codes.
